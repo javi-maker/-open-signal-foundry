@@ -1,6 +1,7 @@
 /** Cloudflare Worker entry point for the vinext-starter template. */
 import { handleImageOptimization, DEFAULT_DEVICE_SIZES, DEFAULT_IMAGE_SIZES } from "vinext/server/image-optimization";
 import handler from "vinext/server/app-router-entry";
+import { guardRequest } from "./abuse-guard";
 
 interface Env {
   ASSETS: Fetcher;
@@ -27,6 +28,13 @@ interface ExecutionContext {
 
 const worker = {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    // Abuse gate first: reject disallowed methods, scanner probes, and
+    // over-limit clients before any SSR or image-transform work happens.
+    const denial = await guardRequest(request, ctx);
+    if (denial) {
+      return denial;
+    }
+
     const url = new URL(request.url);
 
     if (url.pathname === "/_vinext/image") {
