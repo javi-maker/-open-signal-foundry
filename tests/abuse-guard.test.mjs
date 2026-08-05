@@ -98,6 +98,9 @@ test("probe paths are detected, real site paths are not", () => {
 test("percent-encoded probe paths are decoded before matching", () => {
   assert.equal(isProbePath("/%77p-login.php"), true);
   assert.equal(isProbePath("/%2e%65%6e%76"), true);
+  // Double- and triple-encoded forms must not evade the patterns.
+  assert.equal(isProbePath("/%252e%65%6e%76"), true);
+  assert.equal(isProbePath("/%25252e%65%6e%76"), true);
 });
 
 test("tier classification separates documents, images, and assets", () => {

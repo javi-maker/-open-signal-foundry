@@ -97,12 +97,28 @@ export function isMethodAllowed(method: string): boolean {
   return ALLOWED_METHODS.has(method.toUpperCase());
 }
 
+/** Decode passes applied to probe paths; bounds work on hostile input. */
+const MAX_PROBE_DECODE_PASSES = 3;
+
 export function isProbePath(pathname: string): boolean {
+  // Decode repeatedly (bounded) and match every stage, so multi-encoded
+  // probes such as `/%252e%65%6e%76` cannot slip past the patterns.
   let candidate = pathname;
-  try {
-    candidate = decodeURIComponent(pathname);
-  } catch {
-    // Undecodable path: evaluate the raw form.
+  for (let pass = 0; pass < MAX_PROBE_DECODE_PASSES; pass += 1) {
+    if (PROBE_PATH_PATTERNS.some((pattern) => pattern.test(candidate))) {
+      return true;
+    }
+    let decoded: string;
+    try {
+      decoded = decodeURIComponent(candidate);
+    } catch {
+      // Undecodable at this stage: evaluate the current form below.
+      break;
+    }
+    if (decoded === candidate) {
+      break;
+    }
+    candidate = decoded;
   }
   return PROBE_PATH_PATTERNS.some((pattern) => pattern.test(candidate));
 }
