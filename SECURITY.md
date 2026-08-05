@@ -16,3 +16,7 @@ to a public ticket or pull request.
 Security fixes target the current default branch and current production Site.
 Historical snapshots may be retained for provenance but are not independently
 supported deployments.
+
+Operational denial-of-service mitigation (edge abuse guard, rate limits, and
+platform-layer controls) is documented in
+[docs/DOS_MITIGATION.md](docs/DOS_MITIGATION.md).
